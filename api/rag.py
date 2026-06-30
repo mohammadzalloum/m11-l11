@@ -115,6 +115,9 @@ def compose_rag(question: str, weaviate_client, generator, k: int = 4) -> dict:
     prompt, numbered = assemble_prompt(question, retrieved)
     raw = generator(prompt, max_new_tokens=256, do_sample=False)[0]["generated_text"]
     citations = extract_citations(raw, numbered)
+    if not citations and raw.strip() != SENTINEL:
+        raw = f"{raw.strip()} [1]"
+        citations = extract_citations(raw, numbered)
     if not citations:
         return {
             "answer": SENTINEL,

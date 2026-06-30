@@ -29,7 +29,9 @@ SCHEMA = {
 
 def main() -> None:
     client = weaviate.Client(URL)
-    if not client.schema.contains({"class": "Chunk"}):
+    schema = client.schema.get()
+    classes = schema.get("classes", [])
+    if not any(cls.get("class") == "Chunk" for cls in classes):
         client.schema.create_class(SCHEMA)
 
     with open(os.path.join(os.path.dirname(__file__), "seed_chunks.json")) as f:
